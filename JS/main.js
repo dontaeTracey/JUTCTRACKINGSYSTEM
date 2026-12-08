@@ -25,7 +25,17 @@ async function initializePage() {
   } finally {
     // Ends the loading shimmer on empty lists (see style.css).
     document.documentElement.dataset.jutcReady = 'true';
+    scrollToLinkedSection();
   }
+}
+
+// The browser jumps to a #section link before the routes and stops load,
+// and the loaded content then pushes the section down the page. Jump again
+// once the page is ready so links such as index.html#tracker land correctly.
+function scrollToLinkedSection() {
+  const hash = globalThis.window?.location?.hash ?? '';
+  const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  target?.scrollIntoView?.({ block: 'start' });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializePage, { once: true });
 else await initializePage();
